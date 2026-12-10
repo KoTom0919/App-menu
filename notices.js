@@ -12,6 +12,18 @@
     }
   }
 
+  function renderNoticeMessage(element, message) {
+    const parts = message.split(/\*\*([^*\r\n]+)\*\*/g);
+
+    element.replaceChildren(...parts.map((part, index) => {
+      if (index % 2 === 0) return document.createTextNode(part);
+
+      const strong = document.createElement("strong");
+      strong.textContent = part;
+      return strong;
+    }));
+  }
+
   function showNotice(notice) {
     return new Promise(resolve => {
       const dialog = document.createElement("dialog");
@@ -26,7 +38,7 @@
       `;
 
       dialog.querySelector("h2").textContent = notice.title || "お知らせ";
-      dialog.querySelector("p").textContent = notice.message;
+      renderNoticeMessage(dialog.querySelector("p"), notice.message);
 
       const dismiss = dialog.querySelector("input");
 
